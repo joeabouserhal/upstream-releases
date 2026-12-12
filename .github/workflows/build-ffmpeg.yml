@@ -3,8 +3,7 @@
 # .github/workflows/build-ffmpeg.yml; this copy is kept with the code. Keep the two the same.
 #
 # Only what Upstream uses is built: the containers and codecs films come in, H.264 encoders (x264,
-# NVIDIA NVENC, AMD AMF, Windows Media Foundation for Intel and others), AAC, MP4 out, HTTP(S)
-# through Windows' own TLS. ffmpeg.exe and ffprobe.exe are static (no DLLs) and packed as tar.xz.
+# NVIDIA NVENC, AMD AMF), D3D11 decoding, AAC, MP4 out, HTTP(S) through Windows' own TLS. ffmpeg.exe and ffprobe.exe are static (no DLLs) and packed as tar.xz.
 # The result is a workflow artifact; it's attached to a release by hand once tested.
 #
 # Licence: FFmpeg with x264 is GPL v2 or later. The package carries the licence and a README naming
@@ -20,7 +19,7 @@ env:
   X264: b35605ace3ddf7c1a5d67a2eb553f034aef41d55   # stable, 2025-06-08
   NVHEADERS: n12.1.14.1                           # NVENC with drivers from 531 on
   AMF: v1.5.3
-  BUILD: 8.1.4-1                                  # the engine's folder and the release name
+  BUILD: 8.1.4-2                                  # the engine's folder and the release name
 
 jobs:
   build:
@@ -54,16 +53,16 @@ jobs:
             --pkg-config-flags=--static --extra-cflags="-I$P/include" --extra-ldflags="-L$P/lib -static" \
             --enable-gpl --disable-everything --disable-doc --disable-ffplay --disable-debug --disable-autodetect \
             --enable-w32threads --enable-schannel --enable-network \
-            --enable-libx264 --enable-ffnvcodec --enable-nvenc --enable-amf --enable-mediafoundation \
+            --enable-libx264 --enable-ffnvcodec --enable-nvenc --enable-amf \
             --enable-d3d11va --enable-dxva2 \
             --enable-hwaccel=h264_d3d11va,hevc_d3d11va,vc1_d3d11va,mpeg2_d3d11va,h264_dxva2,hevc_dxva2,vc1_dxva2,mpeg2_dxva2 \
             --enable-protocol=http,https,tcp,tls,crypto,pipe \
             --enable-demuxer=matroska,mov,avi,mpegts,mpegps,flv,asf,ogg,mp3,aac,ac3,eac3,dts,truehd,flac,wav \
             --enable-indev=lavfi \
             --enable-muxer=mp4,null \
-            --enable-decoder=h264,hevc,vp8,vp9,mpeg4,msmpeg4v2,msmpeg4v3,h263,mpeg1video,mpeg2video,vc1,wmv3,rawvideo \
+            --enable-decoder=h264,hevc,vp8,vp9,mpeg4,msmpeg4v2,msmpeg4v3,h263,mpeg1video,mpeg2video,vc1,wmv3,rawvideo,wrapped_avframe \
             --enable-decoder=ac3,eac3,dca,truehd,mlp,aac,aac_latm,flac,opus,mp3,mp3float,mp2,vorbis,alac,wmav2,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_bluray,pcm_dvd \
-            --enable-encoder=libx264,h264_nvenc,h264_amf,h264_mf,aac \
+            --enable-encoder=libx264,h264_nvenc,h264_amf,aac \
             --enable-parser=h264,hevc,av1,vp8,vp9,mpeg4video,mpegvideo,vc1,ac3,dca,mlp,aac,aac_latm,flac,opus,mpegaudio,vorbis \
             --enable-bsfs \
             --enable-filter=buffer,buffersink,abuffer,abuffersink,format,aformat,scale,aresample,null,anull,trim,atrim,setpts,asetpts,transpose,hflip,vflip,crop,color,anullsrc,copy
